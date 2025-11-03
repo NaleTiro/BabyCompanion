@@ -1,345 +1,281 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   TouchableOpacity,
-  Dimensions,
-  SafeAreaView,
+  StyleSheet,
+  Image,
   StatusBar,
-  Animated,
-  ImageBackground,
+  Dimensions,
+  Animated
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { BlurView } from 'expo-blur';
-import { Ionicons } from '@expo/vector-icons';
-import BabyLogo from '../components/BabyLogo';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 const { width, height } = Dimensions.get('window');
 
-const slides = [
-  {
-    id: 1,
-    title: "Welcome to BabyCompanion",
-    subtitle: "Your trusted parenting companion",
-    description: "Track your baby's feeding, sleeping, and development milestones with ease and confidence.",
-    icon: "heart-outline",
-    gradient: ['#FFE4B5', '#FFE4B5']
-  },
-  {
-    id: 2,
-    title: "Track Every Moment",
-    subtitle: "Never miss a milestone",
-    description: "Log feedings, diaper changes, sleep patterns, and growth measurements in one secure place.",
-    icon: "analytics-outline",
-    gradient: ['#FFE4B5', '#FFE4B5']
-  },
-  {
-    id: 3,
-    title: "Expert Guidance",
-    subtitle: "Professional advice at your fingertips",
-    description: "Access expert articles, tips, and guidance from pediatricians and parenting specialists.",
-    icon: "library-outline",
-    gradient: ['#FFE4B5', '#FFE4B5']
-  },
-  {
-    id: 4,
-    title: "Community Support",
-    subtitle: "Connect with other parents",
-    description: "Join a supportive community of parents sharing experiences and advice.",
-    icon: "people-outline",
-    gradient: ['#FFE4B5', '#FFE4B5']
-  }
-];
-
-export default function WelcomeScreen({ navigation }) {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const slideAnim = useRef(new Animated.Value(0)).current;
-  const fadeAnim = useRef(new Animated.Value(1)).current;
-  const autoSlideTimer = useRef(null);
+const WelcomeScreen = ({ navigation }) => {
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const scaleAnim = useRef(new Animated.Value(0.8)).current;
+  const slideAnim = useRef(new Animated.Value(50)).current;
 
   useEffect(() => {
-    startAutoSlide();
-    return () => {
-      if (autoSlideTimer.current) {
-        clearInterval(autoSlideTimer.current);
-      }
-    };
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 1000,
+        useNativeDriver: true,
+      }),
+      Animated.spring(scaleAnim, {
+        toValue: 1,
+        tension: 20,
+        friction: 7,
+        useNativeDriver: true,
+      }),
+      Animated.timing(slideAnim, {
+        toValue: 0,
+        duration: 800,
+        useNativeDriver: true,
+      }),
+    ]).start();
   }, []);
 
-  const startAutoSlide = () => {
-    autoSlideTimer.current = setInterval(() => {
-      nextSlide();
-    }, 10000); // 10 seconds
-  };
-
-  const nextSlide = () => {
-    const nextIndex = (currentSlide + 1) % slides.length;
-    
-    Animated.sequence([
-      Animated.timing(fadeAnim, {
-        toValue: 0,
-        duration: 300,
-        useNativeDriver: true,
-      }),
-      Animated.timing(slideAnim, {
-        toValue: nextIndex * -width,
-        duration: 0,
-        useNativeDriver: true,
-      }),
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 300,
-        useNativeDriver: true,
-      })
-    ]).start();
-
-    setCurrentSlide(nextIndex);
-  };
-
-  const goToSlide = (index) => {
-    if (autoSlideTimer.current) {
-      clearInterval(autoSlideTimer.current);
-    }
-    
-    Animated.sequence([
-      Animated.timing(fadeAnim, {
-        toValue: 0,
-        duration: 300,
-        useNativeDriver: true,
-      }),
-      Animated.timing(slideAnim, {
-        toValue: index * -width,
-        duration: 0,
-        useNativeDriver: true,
-      }),
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 300,
-        useNativeDriver: true,
-      })
-    ]).start();
-
-    setCurrentSlide(index);
-    startAutoSlide();
-  };
-
-  const handleGetStarted = () => {
-    if (autoSlideTimer.current) {
-      clearInterval(autoSlideTimer.current);
-    }
-    navigation.navigate('Login');
-  };
-
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
+    <View style={styles.container}>
+      <StatusBar barStyle="dark-content" backgroundColor="#EDD4B8" />
       
-      <ImageBackground
-        source={{ uri: 'https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80' }}
-        style={styles.backgroundImage}
-        blurRadius={8}
-      >
-        <LinearGradient
-          colors={slides[currentSlide].gradient}
-          style={styles.gradientOverlay}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
+      {/* Decorative circles */}
+      <View style={styles.decorativeCircle1} />
+      <View style={styles.decorativeCircle2} />
+      <View style={styles.decorativeCircle3} />
+      
+      {/* Content Section */}
+      <View style={styles.contentSection}>
+        {/* Image Card with Animation */}
+        <Animated.View 
+          style={[
+            styles.imageCard,
+            {
+              opacity: fadeAnim,
+              transform: [{ scale: scaleAnim }]
+            }
+          ]}
         >
-          <BlurView intensity={5} style={styles.blurOverlay}>
-            
-            
-            <View style={styles.header}>
-              <BabyLogo size={80} />
-              <Text style={styles.appName}>BabyCompanion</Text>
-            </View>
+          <Image
+            source={{ uri: 'https://aqhtogmdcseuuwirofii.supabase.co/storage/v1/object/public/Pictures/well.jpg' }}
+            style={styles.image}
+            resizeMode="cover"
+          />
+          {/* Decorative heart icons on image */}
+          <View style={styles.heartIcon1}>
+            <MaterialCommunityIcons name="heart" size={24} color="#FF9AB5" />
+          </View>
+          <View style={styles.heartIcon2}>
+            <MaterialCommunityIcons name="heart" size={18} color="#FFB5C5" />
+          </View>
+        </Animated.View>
 
-            <Animated.View 
-              style={[
-                styles.contentContainer,
-                { opacity: fadeAnim }
-              ]}
-            >
-              <View style={styles.textContainer}>
-                <Text style={styles.title}>{slides[currentSlide].title}</Text>
-                <Text style={styles.subtitle}>{slides[currentSlide].subtitle}</Text>
-                <Text style={styles.description}>{slides[currentSlide].description}</Text>
-              </View>
-            </Animated.View>
+        {/* Text Content with Animation */}
+        <Animated.View 
+          style={[
+            styles.textContainer,
+            {
+              opacity: fadeAnim,
+              transform: [{ translateY: slideAnim }]
+            }
+          ]}
+        >
+          <Text style={styles.welcomeText}>Welcome to</Text>
+          <Text style={styles.appName}>Baby Companion</Text>
+          <View style={styles.subtitleContainer}>
+            <MaterialCommunityIcons name="heart-outline" size={16} color="#E8B17F" style={styles.subtitleIcon} />
+            <Text style={styles.subtitle}>
+              Track your baby's growth, milestones, and precious moments all in one place
+            </Text>
+            <MaterialCommunityIcons name="heart-outline" size={16} color="#E8B17F" style={styles.subtitleIcon} />
+          </View>
+        </Animated.View>
 
-            
-            <View style={styles.pagination}>
-              {slides.map((_, index) => (
-                <TouchableOpacity
-                  key={index}
-                  style={[
-                    styles.dot,
-                    currentSlide === index && styles.activeDot
-                  ]}
-                  onPress={() => goToSlide(index)}
-                />
-              ))}
-            </View>
-
-           
-            <View style={styles.bottomSection}>
-              <TouchableOpacity 
-                style={styles.getStartedButton}
-                onPress={handleGetStarted}
-              >
-                <BlurView intensity={20} style={styles.buttonBlur}>
-                  <LinearGradient
-                    colors={['rgba(255, 255, 255, 0.95)', 'rgba(255, 255, 255, 0.85)']}
-                    style={styles.buttonGradient}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 0 }}
-                  >
-                    <Text style={styles.buttonText}>Get Started</Text>
-                    <Ionicons name="arrow-forward" size={20} color="#4A4A8A" />
-                  </LinearGradient>
-                </BlurView>
-              </TouchableOpacity>
-
-              <TouchableOpacity 
-                style={styles.loginLink}
-                onPress={() => navigation.navigate('Login')}
-              >
-                <Text style={styles.loginText}>Already have an account? Sign In</Text>
-              </TouchableOpacity>
-            </View>
-
-          </BlurView>
-        </LinearGradient>
-      </ImageBackground>
-    </SafeAreaView>
+        {/* Button with Animation */}
+        <Animated.View 
+          style={[
+            styles.buttonContainer,
+            {
+              opacity: fadeAnim,
+              transform: [{ translateY: slideAnim }]
+            }
+          ]}
+        >
+          <TouchableOpacity 
+            style={styles.getStartedButton}
+            onPress={() => navigation.navigate('Login')}
+            activeOpacity={0.8}
+          >
+            <Text style={styles.getStartedButtonText}>GET STARTED</Text>
+            <MaterialCommunityIcons name="arrow-right" size={24} color="#FFFFFF" style={styles.buttonIcon} />
+          </TouchableOpacity>
+        </Animated.View>
+      </View>
+    </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000',
+    backgroundColor: '#EDD4B8',
+    overflow: 'hidden',
   },
-  backgroundImage: {
-    flex: 1,
-    width: '100%',
-    height: '100%',
+  decorativeCircle1: {
+    position: 'absolute',
+    width: 150,
+    height: 150,
+    borderRadius: 75,
+    backgroundColor: 'rgba(232, 177, 127, 0.15)',
+    top: -50,
+    right: -50,
   },
-  gradientOverlay: {
-    flex: 1,
+  decorativeCircle2: {
+    position: 'absolute',
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: 'rgba(232, 177, 127, 0.1)',
+    bottom: 100,
+    left: -30,
   },
-  blurOverlay: {
+  decorativeCircle3: {
+    position: 'absolute',
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: 'rgba(232, 177, 127, 0.12)',
+    top: height * 0.3,
+    right: 20,
+  },
+  contentSection: {
     flex: 1,
+    backgroundColor: 'transparent',
     paddingHorizontal: 30,
     paddingTop: 60,
     paddingBottom: 40,
-  },
-  header: {
-    alignItems: 'center',
-    marginBottom: 40,
-  },
-  appName: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#2C3E50',
-    marginTop: 15,
-    letterSpacing: 1,
-  },
-  contentContainer: {
-    flex: 1,
-    justifyContent: 'center',
+    justifyContent: 'space-around',
     alignItems: 'center',
   },
-  iconContainer: {
-    marginBottom: 40,
+  imageCard: {
+    width: width * 0.75,
+    height: width * 0.75,
+    borderRadius: 30,
+    overflow: 'hidden',
+    backgroundColor: '#FFFFFF',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.15,
+    shadowRadius: 10,
+    elevation: 8,
   },
-  iconBlur: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    borderWidth: 2,
-    borderColor: 'rgba(255, 255, 255, 0.3)',
+  image: {
+    width: '100%',
+    height: '100%',
+  },
+  heartIcon1: {
+    position: 'absolute',
+    top: 15,
+    right: 15,
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    borderRadius: 20,
+    padding: 8,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.2,
+    shadowRadius: 3,
+    elevation: 3,
+  },
+  heartIcon2: {
+    position: 'absolute',
+    bottom: 20,
+    left: 20,
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    borderRadius: 15,
+    padding: 6,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.2,
+    shadowRadius: 3,
+    elevation: 3,
   },
   textContainer: {
     alignItems: 'center',
-    paddingHorizontal: 20,
+    width: '100%',
   },
-  title: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    color: '#2C3E50',
-    textAlign: 'center',
-    marginBottom: 15,
+  welcomeText: {
+    fontSize: 20,
+    color: '#666666',
+    marginBottom: 8,
+    fontWeight: '300',
     letterSpacing: 0.5,
   },
-  subtitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#34495E',
-    textAlign: 'center',
-    marginBottom: 20,
-    letterSpacing: 0.3,
+  appName: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: '#333333',
+    marginBottom: 15,
   },
-  description: {
-    fontSize: 16,
-    color: '#5D6D7E',
-    textAlign: 'center',
-    lineHeight: 24,
-    maxWidth: 300,
-  },
-  pagination: {
+  subtitleContainer: {
     flexDirection: 'row',
-    justifyContent: 'center',
     alignItems: 'center',
-    marginVertical: 30,
+    justifyContent: 'center',
+    paddingHorizontal: 10,
   },
-  dot: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.4)',
-    marginHorizontal: 6,
+  subtitleIcon: {
+    marginHorizontal: 5,
   },
-  activeDot: {
-    backgroundColor: '#FFFFFF',
-    width: 30,
-    borderRadius: 15,
+  subtitle: {
+    fontSize: 15,
+    color: '#666666',
+    textAlign: 'center',
+    lineHeight: 22,
+    flex: 1,
   },
-  bottomSection: {
+  buttonContainer: {
+    width: '100%',
     alignItems: 'center',
   },
   getStartedButton: {
+    backgroundColor: '#E8B17F',
+    borderRadius: 30,
+    height: 58,
     width: '100%',
-    marginBottom: 20,
-  },
-  buttonBlur: {
-    borderRadius: 25,
-    overflow: 'hidden',
-  },
-  buttonGradient: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 18,
-    paddingHorizontal: 30,
+    alignItems: 'center',
+    shadowColor: '#E8B17F',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    elevation: 6,
   },
-  buttonText: {
-    fontSize: 18,
+  getStartedButtonText: {
+    color: '#FFFFFF',
+    fontSize: 17,
     fontWeight: 'bold',
-    color: '#4A4A8A',
-    marginRight: 10,
+    letterSpacing: 1.2,
+    marginRight: 8,
   },
-  loginLink: {
-    paddingVertical: 15,
-  },
-  loginText: {
-    fontSize: 16,
-    color: '#2C3E50',
-    textAlign: 'center',
-    textDecorationLine: 'underline',
-    fontWeight: '600',
+  buttonIcon: {
+    marginLeft: 5,
   },
 });
+
+export default WelcomeScreen;
